@@ -14,7 +14,7 @@ id = "4e7a8f0f16294dd789fc1a886d9d9cad"
 crons = ["* * * * *"]
 
 [vars]
-SITE_URL = "https://aether-real.github.io/KA28.github.io/"
+SITE_URL = "https://ka28.shop/"
 # Set these as Worker secrets / vars after deployment:
 # TELEGRAM_BOT_TOKEN (secret)
 # TELEGRAM_WEBHOOK_SECRET (secret)
