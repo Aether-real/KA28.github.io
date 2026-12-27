@@ -7,8 +7,8 @@ compatibility_flags = ["nodejs_compat"]
 binding = "BROWSER"
 
 [[kv_namespaces]]
-binding = "BOT_KV"
-id = "9006982787:AAHKndTOx7cd3ebCebv04wMPrnodKlMN54Q"
+binding = "KA28_BOT_KV"
+id = "4e7a8f0f16294dd789fc1a886d9d9cad"
 
 [triggers]
 crons = ["* * * * *"]
