@@ -125,6 +125,10 @@
     try {
       const beforeId = String(S.hist.at(-1)?.id ?? ''), beforeLen = S.hist.length;
       await loadHistory();
+      window.__KA28_TELEGRAM_STATE = {
+        latestId: String(S.hist.at(-1)?.id || ''), count: S.hist.length,
+        online: !!S.online, generatedAt: new Date().toISOString()
+      };
       lastHistSync = Date.now();
       /* 每次心跳都更新可见的同步时间戳，让「自动刷新」有明确反馈；不触发重绘 */
       const stamp = new Date(lastHistSync).toLocaleTimeString('zh-CN', { hour12: false });
@@ -1754,6 +1758,23 @@
       /* ---- 下载链路：blob + download 为主，逐级回退，确保一定能拿到 PNG ----
        * 覆盖：toBlob 不可用 / 返回空 / 回调不触发 / a.download 不被支持（部分 WebView）/
        *       点击被拦截 —— 最后一级给出「长按图片保存」的内联预览层。 */
+      /* Telegram 云端渲染模式：复用上面完整的官网 Canvas 绘制流程，只把同一张
+         2x PNG Canvas 暴露给受控的 Cloudflare Browser Rendering 截图，不触发下载。
+         仅在显式 telegram-render 参数下启用，不影响普通访客。 */
+      if (new URLSearchParams(location.search).get('telegram-render') === '1') {
+        cv.id = 'ka28TelegramTrendCanvas';
+        cv.style.cssText = `display:block;width:${W}px;height:${H}px;max-width:none;margin:0;background:${C.surface};`;
+        document.body.replaceChildren(cv);
+        document.documentElement.dataset.ka28TelegramReady = '1';
+        window.__KA28_TELEGRAM_STATE = {
+          latestId: String(S.hist.at(-1)?.id || ''),
+          count: S.hist.length,
+          online: !!S.online,
+          generatedAt: new Date().toISOString()
+        };
+        return;
+      }
+
       const fileName = `KA28-开奖走势-${new Date().toISOString().slice(0, 10)}-${S.hist.at(-1)?.id || ''}-${skin}-${theme === 'dark' ? '深色' : '浅色'}.png`;
       const supportsDownload = 'download' in document.createElement('a');
       const aClick = (href, revoke) => {
@@ -2010,12 +2031,21 @@
     let saved = 'draw'; try { saved = localStorage.getItem('ka28.activePage') || 'draw'; } catch (_) { }
     setPage(['draw', 'predict', 'history', 'omission'].includes(saved) ? saved : 'draw');
     await loadHistory();
+    window.__KA28_TELEGRAM_STATE = {
+      latestId: String(S.hist.at(-1)?.id || ''), count: S.hist.length,
+      online: !!S.online, generatedAt: new Date().toISOString()
+    };
     // 自动区间寻优（保留原站「区间自动调节」能力）
     autoTune();
     recompute();
     S.busy = false;
     // 短暂保留骨架，展示 105° 扫光与 data-hold 防闪机制，再揭示真实内容
-    setTimeout(() => { renderAll(); refreshSquircle(); }, reduced() ? 0 : 420);
+    setTimeout(() => {
+      renderAll(); refreshSquircle();
+      if (new URLSearchParams(location.search).get('telegram-render') === '1') {
+        setTimeout(() => exportTrendPNG(), 250);
+      }
+    }, reduced() ? 0 : 420);
     // 自动刷新：20s 心跳 + 页面重新可见 / 获得焦点时立即同步
     setInterval(() => { refreshHistory(); }, 20000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshHistory(); });

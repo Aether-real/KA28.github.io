@@ -1,0 +1,8 @@
+{
+  "name": "ka28-telegram-bot",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@cloudflare/puppeteer": "^2.0.0"
+  }
+}
